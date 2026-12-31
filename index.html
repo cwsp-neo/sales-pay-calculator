@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a3355">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="영업 급여 계산기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<title>KBR 영업 급여 계산기 (직원 배포용)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+:root{
+  --ink:#142033;--sub:#5b6b82;--line:#dde3ec;--line2:#eef2f7;
+  --bg:#f2f5f9;--card:#ffffff;--navy:#1a3355;--navy2:#24446f;
+  --blue:#2563eb;--blue-soft:#eff6ff;--blue-bd:#bfdbfe;--blue-tx:#1d4ed8;
+  --mint:#15803d;--mint-tx:#166534;
+  --amber:#d97706;--amber-soft:#fffbeb;--amber-bd:#fde68a;
+  --red:#b91c1c;
+  --teal:#0f766e;--teal-soft:#ecfdf8;--teal-bd:#99e0cf;
+  --violet:#6d28d9;--violet-soft:#f5f3ff;--violet-bd:#d4c8fb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;scroll-padding-top:70px;scroll-padding-bottom:90px}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 6px rgba(17,35,59,.18)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{background:#fff;color:var(--navy);font-weight:800;font-size:11px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;flex:none}
+.brand h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .pill{display:block;font-size:11px;color:#c9d8ee;font-weight:400}
+.tbtn{flex:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:7px 11px;border-radius:8px;font-size:13px;cursor:pointer;min-height:36px}
+.tbtn:active{background:rgba(255,255,255,.25)}
+
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+
+.hero{background:linear-gradient(135deg,#1a3355 0%,#1d4ed8 100%);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(26,51,85,.22)}
+.hero small{font-size:12.5px;color:#c9d8ee}
+.hero .pay{font-size:32px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.25;margin:2px 0 4px}
+.hero .diff{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16)}
+.hero .diff.up{background:#dcfce7;color:#15803d}
+.hero .diff.dn{background:#fee2e2;color:var(--red)}
+.hero .allow{font-size:12.5px;color:#c9d8ee;margin-top:6px}
+
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:#f1f5fb;border:1px solid #d5deeb;border-radius:12px;padding:10px 12px}
+.kpi small{display:flex;align-items:center;gap:5px;color:#334155;font-size:12px;font-weight:700}
+.kpi small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy)}
+.kpi b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.35;color:var(--navy)}
+.kpi .s{font-size:11.5px;color:var(--sub)}
+.kpi.blue{background:var(--blue-soft);border-color:var(--blue-bd)}.kpi.blue b{color:var(--blue-tx)}.kpi.blue small::before{background:var(--blue)}
+.kpi.amber{background:var(--amber-soft);border-color:var(--amber-bd)}.kpi.amber b{color:#b45309}.kpi.amber small::before{background:var(--amber)}
+.kpi.mint{background:#ecfdf5;border-color:#a7f3d0}.kpi.mint b{color:var(--mint)}.kpi.mint small::before{background:var(--mint)}
+
+.summary{background:#fff;border:1px solid var(--blue-bd);border-left:5px solid var(--blue);border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:13.5px;line-height:1.6}
+.summary b{color:var(--blue-tx)}.summary .t{color:var(--navy)}
+.warn{background:var(--amber-soft);border:1px solid var(--amber-bd);border-left:5px solid var(--amber);border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:13px;color:#5c3a00}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:16px;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;color:#fff;font-size:13px;font-weight:800;background:var(--blue)}
+.card.c1{border-top:4px solid var(--blue)}
+.card.c2{border-top:4px solid var(--teal)}.card.c2 h2{color:var(--teal)}.card.c2 .num{background:var(--teal)}
+.card.c3{border-top:4px solid var(--amber)}
+.sub{font-size:12.5px;color:var(--sub);margin:0 0 12px}
+
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.field .seg label{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:52px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;font-size:14px;font-weight:700;cursor:pointer;padding:6px 4px;line-height:1.3}
+.seg label span{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.seg input:checked + label{border-color:var(--blue);background:var(--blue);color:#fff}
+#rTM:checked + label{border-color:var(--teal);background:var(--teal)}
+#rEX:checked + label{border-color:var(--violet);background:var(--violet)}
+.seg input:checked + label span{color:rgba(255,255,255,.85)}
+.seg input:checked + label span{color:#c9d8ee}
+.seg input:focus-visible + label{outline:2px solid var(--blue);outline-offset:2px}
+.role-desc{font-size:12.5px;color:#1e3a8a;font-weight:500;background:var(--blue-soft);border-radius:8px;padding:7px 10px;margin-bottom:12px}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:13.5px;font-weight:700;color:#334155;margin-bottom:5px}
+.field label small{display:block;color:var(--sub);font-weight:400;font-size:12px;margin-top:1px}
+.in-row{position:relative}
+input[type=number],input[type=text],select{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:11px 12px;background:#fff;font-size:16px;font-variant-numeric:tabular-nums;min-height:48px;-webkit-appearance:none;appearance:none}
+.in-row input{padding-right:72px}
+.hint{display:block;font-size:12px;color:var(--blue-tx);font-weight:700;margin-top:4px;min-height:18px}
+.unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sub);pointer-events:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+select:disabled{background-color:#f1f5f9;color:#94a3b8}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.group-t{display:inline-block;font-size:12.5px;font-weight:800;margin:2px 0 8px;padding:3px 10px;border-radius:999px;color:var(--blue-tx);background:var(--blue-soft);border:1px solid var(--blue-bd)}
+.group-t.gp{color:var(--violet);background:var(--violet-soft);border-color:var(--violet-bd)}
+.grp-buy input{background:#f7faff;border-color:var(--blue-bd)}
+.grp-gp input{background:#faf8ff;border-color:var(--violet-bd)}
+.grp-gp input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.15)}
+.box-tm{background:var(--teal-soft);border:1px solid var(--teal-bd);border-radius:10px;padding:10px}
+.box-floor{background:var(--amber-soft);border:1px solid var(--amber-bd);border-radius:10px;padding:10px}
+.box-floor label{color:#92400e}
+
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.b{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 6px;font-size:13.5px;font-weight:600;cursor:pointer;color:#1e293b;min-height:44px}
+.b:active{background:var(--blue-soft)}
+.b.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.b.q{background:var(--blue);color:#fff;border-color:var(--blue)}
+.b.r{color:var(--red);border-color:#fecaca;background:#fff5f5}
+
+details.card summary{list-style:none;cursor:pointer;font-size:15.5px;color:var(--navy);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"펼치기";font-size:12px;font-weight:600;color:var(--sub)}
+details[open].card summary::after{content:"접기"}
+.note-list{margin:10px 0 0;padding-left:18px;font-size:13px;color:#334155}
+.note-list li{margin-bottom:8px}
+.note-list li::marker{color:var(--amber)}
+.note-list b{color:#92400e}
+details.card summary{color:#92400e!important}
+
+.bar{transition:transform .2s ease;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,56,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar small{display:block;font-size:11.5px;color:var(--sub)}
+.bar b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}
+.bar .rate{text-align:right}
+.bar .rate b{display:inline-block;font-size:16px;color:#fff;background:var(--blue);border-radius:999px;padding:2px 10px;margin-top:2px}
+.bar .up{color:#15803d}
+.up{color:var(--blue-tx)}.dn{color:var(--red)}
+body.typing .bar{transform:translateY(110%)}
+.tbtn.inst{background:#facc15;color:#1a3355;border-color:#facc15;font-weight:800}
+[hidden]{display:none!important}
+.ios-tip{background:#fefce8;border:1px solid #fde047;border-left:5px solid #eab308;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#713f12;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ios-tip button{margin-left:auto;border:1px solid #fde047;background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;color:#713f12;min-height:32px}
+@media (max-width:374px){
+  .wrap{padding-left:8px;padding-right:8px}
+  .topbar{padding-left:12px;padding-right:12px}
+  .brand h1{font-size:14.5px}
+  .hero{padding:14px}
+  .hero .pay{font-size:27px}
+  .kpis{gap:6px}
+  .kpi{padding:9px 10px}
+  .kpi b{font-size:15px}
+  .card{padding:12px}
+  .seg{gap:4px}
+  .field .seg label{font-size:12.5px;min-height:50px;padding:5px 2px}
+  .seg label span{font-size:10.5px}
+  .two{gap:6px}
+  .two .in-row input{padding-right:44px;padding-left:10px}
+  .two .unit{right:9px;font-size:12px}
+  .btns{gap:4px}
+  .b{font-size:12.5px;padding:9px 2px}
+  .bar b{font-size:18px}
+}
+@media (max-width:340px){
+  .hero .pay{font-size:24px}
+  .kpi b{font-size:14px}
+  .kpi small{font-size:11px}
+  .kpi .s{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">KBR</span>
+    <h1>영업 급여 계산기<span class="pill">2027년 시행안 · 직원 배포용</span></h1>
+  </div>
+  <div style="display:flex;gap:6px;flex:none">
+    <button class="tbtn inst" id="btnInstall" type="button" hidden>앱 설치</button>
+    <button class="tbtn" id="btnReset" type="button">초기값</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="ios-tip" id="iosTip" hidden>
+    <b>앱으로 설치하기</b> 아래쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있습니다.
+    <button type="button" id="iosTipClose" aria-label="안내 닫기">닫기</button>
+  </div>
+  <section class="hero" aria-live="polite">
+    <small>예상 월 지급액 (고정수당 별도)</small>
+    <div class="pay" id="kPay">4,000,000원</div>
+    <span class="diff" id="kPaySub">기존 대비 0원</span>
+    <div class="allow" id="kAllow">고정수당 포함 4,200,000원</div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi blue"><small>종합 달성률</small><b id="kRate">80.0%</b><div class="s" id="kRateSub">매입 80.0% · GP 80.0%</div></div>
+    <div class="kpi"><small>보장 기본급</small><b id="kFixed">2,800,000원</b><div class="s" id="kFixedSub">기본급의 70%</div></div>
+    <div class="kpi amber"><small>성과급 (보전 포함)</small><b id="kBonus">1,200,000원</b><div class="s" id="kBonusSub">하한 보전 0원</div></div>
+    <div class="kpi mint"><small>상한 달성 시 최대</small><b id="kMax">-</b><div class="s" id="kMaxSub">상한 300%</div></div>
+  </div>
+
+  <div class="summary" id="summaryBox"></div>
+  <div class="warn" id="warnBox" style="display:none"></div>
+
+  <section class="card c1">
+    <h2><span class="num">1</span>내 정보 및 목표 입력</h2>
+    <p class="sub">보안상 급여대장 전체 데이터는 포함하지 않았습니다. 본인 기준만 입력해 확인하세요.</p>
+
+    <div class="field" role="radiogroup" aria-label="직책 · 역할">
+      <label>직책 · 역할</label>
+      <div class="seg">
+        <input type="radio" name="role" id="rST" value="ST" checked><label for="rST">소장·직원<span>상한 300%</span></label>
+        <input type="radio" name="role" id="rTM" value="TM"><label for="rTM">팀장<span>상한 300%</span></label>
+        <input type="radio" name="role" id="rEX" value="EX"><label for="rEX">임원·본부장<span>상한 200%</span></label>
+      </div>
+      <div class="role-desc" id="roleDesc"></div>
+    </div>
+
+    <div class="field">
+      <label for="basePay">기존 월 기본급<small>고정수당·식대 별도</small></label>
+      <div class="in-row"><input type="text" inputmode="numeric" class="money" id="basePay" value="4,000,000" enterkeyhint="next" autocomplete="off"><span class="unit">원</span></div>
+      <span class="hint" id="baseHint"></span>
+    </div>
+    <div class="field">
+      <label for="allowPay">고정수당(직책·식대)<small>성과급과 무관하게 유지</small></label>
+      <div class="in-row"><input type="text" inputmode="numeric" class="money" id="allowPay" value="200,000" enterkeyhint="next" autocomplete="off"><span class="unit">원</span></div>
+      <span class="hint" id="allowHint"></span>
+    </div>
+    <div class="field">
+      <label for="buyT">월 매입 목표<small>40억 기준 평균 5.1억~6.35억</small></label>
+      <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="buyT" min="0" step="1" value="550"><span class="unit">백만 원</span></div>
+    </div>
+    <div class="field">
+      <label for="gpT">월 GP(순마진) 목표<small>기준 GP율 5% 시 목표×0.05</small></label>
+      <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="gpT" min="0" step="0.5" value="27.5"><span class="unit">백만 원</span></div>
+    </div>
+  </section>
+
+  <section class="card c2">
+    <h2><span class="num">2</span>이번 달 실적 입력</h2>
+    <p class="sub">단위: 백만 원</p>
+
+    <div id="staffInputs">
+      <div class="group-t">매입 실적</div>
+      <div class="two grp-buy">
+        <div class="field">
+          <label for="buyOwn">단독</label>
+          <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="buyOwn" min="0" step="1" value="440"><span class="unit">백만</span></div>
+        </div>
+        <div class="field">
+          <label for="buyCom">공통</label>
+          <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="buyCom" min="0" step="1" value="0"><span class="unit">백만</span></div>
+        </div>
+      </div>
+      <div class="group-t gp">GP(순마진) 실적</div>
+      <div class="two grp-gp">
+        <div class="field">
+          <label for="gpOwn">단독</label>
+          <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="gpOwn" min="0" step="0.5" value="22"><span class="unit">백만</span></div>
+        </div>
+        <div class="field">
+          <label for="gpCom">공통</label>
+          <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="gpCom" min="0" step="0.5" value="0"><span class="unit">백만</span></div>
+        </div>
+      </div>
+      <p class="sub" style="margin:-4px 0 8px">공통 실적은 사전 승인 협업 딜 배분분을 입력합니다.</p>
+      <div id="tmBox" class="box-tm" style="display:none">
+        <div class="field">
+          <label for="teamRate">산하 팀원 합산 달성률<small>팀장 20% 반영용</small></label>
+          <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="teamRate" min="0" max="300" step="1" value="100"><span class="unit">%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="exInputs" style="display:none">
+      <div class="field">
+        <label for="hqBuyRate">본부 팀원 합산 매입 달성률</label>
+        <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="hqBuyRate" min="0" max="200" step="1" value="100"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
+        <label for="hqGpRate">본부 팀원 합산 GP 달성률</label>
+        <div class="in-row"><input type="number" inputmode="decimal" enterkeyhint="next" id="hqGpRate" min="0" max="200" step="1" value="100"><span class="unit">%</span></div>
+      </div>
+    </div>
+
+    <div class="field box-floor" id="floor85Wrap" style="margin-top:12px">
+      <label for="floor85">시행 초기 최저 보장<small id="floor85Lbl">직원 한정 / 임원·본부장 제외</small></label>
+      <select id="floor85">
+        <option value="0" selected>미적용 (4월 이후)</option>
+        <option value="0.90">2027년 1월 — 기존 기본급 90% 보장</option>
+        <option value="0.85">2027년 2월 — 기존 기본급 85% 보장</option>
+        <option value="0.80">2027년 3월 — 기존 기본급 80% 보장</option>
+      </select>
+    </div>
+
+    <div class="btns">
+      <button class="b p" id="btnSample100" type="button">100% 예시</button>
+      <button class="b q" id="btnSample150" type="button">150% 예시</button>
+      <button class="b r" id="btnClearPerf" type="button">실적 초기화</button>
+    </div>
+  </section>
+
+  <details class="card c3">
+    <summary>안내 사항</summary>
+    <ul class="note-list">
+      <li><b>최종실적 합산:</b> 직원은 <b>단독실적 + 공통실적</b>으로 계산하며, 본부장은 개인 실적 없이 <b>본부 팀원 합산</b>으로 평가합니다.</li>
+      <li><b>유동화 매각 정산 기준:</b> 채권 유동화 매각을 통한 거래 특성상 별도의 연체·해지 제외 및 환수 조항은 두지 않으며, 유동화 실행·정산 확정 기준으로 반영됩니다.</li>
+      <li><b>참고 환산률:</b> 전사 40억·GP 2억(마진 5%) 기준 팀원 평균 환산치는 0~100% 매입 대비 약 0.242%(100% 초과 0.484%), GP 대비 약 1.45%(초과 2.91%)입니다.</li>
+      <li><b>초기 보장 · 법정 하한:</b> 시행 첫 3개월 최저 보장(1월 90%·2월 85%·3월 80%)은 현장 직원(팀장·소장·일반직원)에 한하며 임원·본부장은 제외됩니다. 2027년 최저임금(월 2,236,300원) 하한은 자동 보정됩니다.</li>
+      <li><b>평가 비중:</b> 종합 달성률 = 매입 달성률 × 70% + GP 달성률 × 30% (항목별 상한 먼저 적용)</li>
+    </ul>
+  </details>
+</main>
+
+<div class="bar" aria-hidden="true">
+  <div class="bar-in">
+    <div><small>예상 월 지급액</small><b id="barPay">4,000,000원</b> <span id="barDiff" style="font-size:12.5px;font-weight:700"></span></div>
+    <div class="rate"><small>종합 달성률</small><b id="barRate">80.0%</b></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const MIN_2027 = 2236300;
+const CFG = {
+  ST: { fix: 0.70, acc: 2.0, cap: 300, label: '소장·일반직원', desc: '내 최종실적 100% 반영 · 보장 70% · 상한 300%' },
+  TM: { fix: 0.70, acc: 2.0, cap: 300, label: '팀장', desc: '내 최종실적 80% + 팀원 20% · 보장 70% · 상한 300%' },
+  EX: { fix: 0.60, acc: 1.0, cap: 200, label: '임원·본부장', desc: '본부 팀원 합산 100% · 보장 60% · 상한 200%' }
+};
+const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
+const sgn = v => { v = Math.round(v); return (v>0?'+':v<0?'−':'') + Math.abs(v).toLocaleString('ko-KR') + '원'; };
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, +String($(id).value).replace(/[^0-9.]/g,'') || 0);
+const fmtMoney = el => { const d = String(el.value).replace(/[^0-9]/g,''); el.value = d ? Number(d).toLocaleString('ko-KR') : ''; };
+const manwon = v => v >= 10000 ? `약 ${(Math.round(v/1000)/10).toLocaleString('ko-KR')}만 원` : '';
+const setMoney = (id, v) => { $(id).value = Number(v).toLocaleString('ko-KR'); };
+const getRole = () => (document.querySelector('input[name=role]:checked') || {}).value || 'ST';
+const setRole = r => { const el = document.querySelector(`input[name=role][value="${r}"]`); if(el) el.checked = true; };
+
+function readInputs(){
+  return {
+    role: getRole(), base: num('basePay'), allow: num('allowPay'), buyT: num('buyT'), gpT: num('gpT'),
+    buyOwn: num('buyOwn'), buyCom: num('buyCom'), gpOwn: num('gpOwn'), gpCom: num('gpCom'),
+    teamRate: num('teamRate'), hqBuyRate: num('hqBuyRate'), hqGpRate: num('hqGpRate'),
+    floor85: +$('floor85').value || 0
+  };
+}
+
+function calcAtRate(inp, ratePct){
+  const c = CFG[inp.role];
+  const fixed = Math.round(Math.max(inp.base * c.fix, MIN_2027));
+  const cut = Math.max(0, inp.base - fixed);
+  const pool = cut * 1.25;
+  const rt = Math.min(Math.max(ratePct, 0), c.cap) / 100;
+  const mult = rt <= 1 ? rt * 1.0 : 1.0 + c.acc * (rt - 1.0);
+  const rawBonus = pool * mult;
+  const floorAmt = (inp.floor85 && inp.role !== 'EX') ? inp.base * inp.floor85 : 0;
+  const topup = Math.max(0, Math.round(floorAmt - fixed - rawBonus));
+  const bonus = Math.round(rawBonus);
+  const pay = fixed + bonus + topup;
+  return { fixed, bonus, topup, pay, diff: pay - inp.base };
+}
+
+function render(){
+  const inp = readInputs();
+  const c = CFG[inp.role];
+  const isEx = inp.role === 'EX';
+  const isTm = inp.role === 'TM';
+  $('roleDesc').textContent = c.desc;
+  $('baseHint').textContent = manwon(inp.base);
+  $('allowHint').textContent = manwon(inp.allow);
+  $('staffInputs').style.display = isEx ? 'none' : 'block';
+  $('exInputs').style.display = isEx ? 'block' : 'none';
+  $('tmBox').style.display = isTm ? 'block' : 'none';
+  $('floor85').disabled = isEx;
+  if(isEx) $('floor85').value = '0';
+  $('floor85Wrap').style.opacity = isEx ? '0.55' : '1';
+  $('floor85Lbl').textContent = isEx ? '임원·본부장은 시행 초기 최저 보장 제외 대상입니다' : '직원 한정 / 임원·본부장 제외';
+
+  let buyRate = 0, gpRate = 0, appliedRate = 0;
+  if(isEx){
+    buyRate = Math.min(inp.hqBuyRate, c.cap);
+    gpRate = Math.min(inp.hqGpRate, c.cap);
+    appliedRate = buyRate * 0.7 + gpRate * 0.3;
+  }else{
+    const buySum = inp.buyOwn + inp.buyCom;
+    const gpSum = inp.gpOwn + inp.gpCom;
+    buyRate = inp.buyT > 0 ? Math.min(buySum / inp.buyT * 100, c.cap) : 0;
+    gpRate = inp.gpT > 0 ? Math.min(gpSum / inp.gpT * 100, c.cap) : 0;
+    const ownRate = buyRate * 0.7 + gpRate * 0.3;
+    appliedRate = isTm ? (ownRate * 0.8 + Math.min(inp.teamRate, c.cap) * 0.2) : ownRate;
+  }
+
+  const cur = calcAtRate(inp, appliedRate);
+  const r100 = calcAtRate(inp, 100);
+  const rMax = calcAtRate(inp, c.cap);
+  const dcls = cur.diff > 0 ? 'up' : cur.diff < 0 ? 'dn' : '';
+
+  $('kPay').textContent = won(cur.pay);
+  $('kPaySub').textContent = `기존 대비 ${sgn(cur.diff)}`;
+  $('kPaySub').className = 'diff ' + dcls;
+  $('kAllow').textContent = `고정수당 포함 ${won(cur.pay + inp.allow)}`;
+  $('kRate').textContent = appliedRate.toFixed(1) + '%';
+  $('kRateSub').textContent = isEx ? `본부 매입 ${buyRate.toFixed(1)}% · GP ${gpRate.toFixed(1)}%` : `매입 ${buyRate.toFixed(1)}% · GP ${gpRate.toFixed(1)}%`;
+  $('kFixed').textContent = won(cur.fixed);
+  $('kFixedSub').textContent = `기본급의 ${Math.round(c.fix*100)}%`;
+  $('kBonus').textContent = won(cur.bonus + cur.topup);
+  $('kBonusSub').textContent = cur.topup > 0 ? `하한 보전 ${won(cur.topup)}` : '하한 보전 0원';
+  $('kMax').textContent = won(rMax.pay);
+  $('kMaxSub').textContent = `상한 ${c.cap}% 기준`;
+
+  $('barPay').textContent = won(cur.pay);
+  $('barDiff').textContent = sgn(cur.diff);
+  $('barDiff').className = dcls;
+  $('barRate').textContent = appliedRate.toFixed(1) + '%';
+
+  $('summaryBox').innerHTML =
+    `<b class="t">${c.label} 기준 요약:</b> 현재 종합 달성률 <b>${appliedRate.toFixed(1)}%</b> 기준 예상 월급은 <b>${won(cur.pay)}</b>` +
+    `(고정수당 포함 <b>${won(cur.pay + inp.allow)}</b>)입니다. 목표 100% 달성 시 <b>${won(r100.pay)}</b>, 상한(${c.cap}%) 시 최대 <b>${won(rMax.pay)}</b>까지 가능합니다.`;
+
+  const totalBuy = inp.buyOwn + inp.buyCom;
+  const totalGp = inp.gpOwn + inp.gpCom;
+  const margin = totalBuy > 0 ? totalGp / totalBuy * 100 : null;
+  if(!isEx && totalBuy > 0 && margin < 2.5){
+    $('warnBox').style.display = 'block';
+    $('warnBox').innerHTML = `<b>참고 안내:</b> 현재 합산 마진율이 <b>${margin.toFixed(1)}%</b>입니다. 최소 마진율 기준 및 유동화 정산 여부는 별도 운영 규정을 따릅니다.`;
+  }else{
+    $('warnBox').style.display = 'none';
+  }
+}
+
+document.addEventListener('input', e => {
+  if(e.target.classList && e.target.classList.contains('money')){
+    const el = e.target, before = el.value.length, pos = el.selectionStart;
+    fmtMoney(el);
+    try{ const np = Math.max(0, pos + (el.value.length - before)); el.setSelectionRange(np, np); }catch(_){}
+  }
+  render();
+});
+document.addEventListener('focusin', e => { if(e.target.matches('input,select')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { if(!document.activeElement || !document.activeElement.matches('input,select')) document.body.classList.remove('typing'); }, 50));
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' || !e.target.matches('input')) return;
+  e.preventDefault();
+  const list = [...document.querySelectorAll('input[type=number],input[type=text]')].filter(x => x.offsetParent !== null);
+  const i = list.indexOf(e.target);
+  if(i > -1 && i < list.length - 1) list[i+1].focus(); else e.target.blur();
+});
+document.addEventListener('change', render);
+document.addEventListener('focusin', e => { if(e.target.matches('input[type=number],input.money')) setTimeout(() => { try{ e.target.select(); }catch(_){} }, 0); });
+$('btnSample100').onclick = () => {
+  const bt = +$('buyT').value || 550, gt = +$('gpT').value || 27.5;
+  $('buyOwn').value = bt; $('buyCom').value = 0; $('gpOwn').value = gt; $('gpCom').value = 0; $('teamRate').value = 100; $('hqBuyRate').value = 100; $('hqGpRate').value = 100;
+  render();
+};
+$('btnSample150').onclick = () => {
+  const bt = +$('buyT').value || 550, gt = +$('gpT').value || 27.5;
+  $('buyOwn').value = (bt*1.5).toFixed(1); $('buyCom').value = 0; $('gpOwn').value = (gt*1.5).toFixed(1); $('gpCom').value = 0; $('teamRate').value = 150; $('hqBuyRate').value = 150; $('hqGpRate').value = 150;
+  render();
+};
+$('btnClearPerf').onclick = () => {
+  $('buyOwn').value = 0; $('buyCom').value = 0; $('gpOwn').value = 0; $('gpCom').value = 0; $('teamRate').value = 0; $('hqBuyRate').value = 0; $('hqGpRate').value = 0;
+  render();
+};
+$('btnReset').onclick = () => {
+  setRole('ST'); setMoney('basePay', 4000000); setMoney('allowPay', 200000); $('buyT').value = 550; $('gpT').value = 27.5;
+  $('buyOwn').value = 440; $('buyCom').value = 0; $('gpOwn').value = 22; $('gpCom').value = 0; $('teamRate').value = 100; $('hqBuyRate').value = 100; $('hqGpRate').value = 100; $('floor85').value = '0';
+  render();
+};
+render();
+
+// ── 앱 설치 ──
+let deferredPrompt = null;
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if(!standalone) $('btnInstall').hidden = false; });
+$('btnInstall').onclick = async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  try{ await deferredPrompt.userChoice; }catch(_){}
+  deferredPrompt = null; $('btnInstall').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('btnInstall').hidden = true; });
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let tipClosed = false; try{ tipClosed = localStorage.getItem('iosTipClosed') === '1'; }catch(_){}
+if(isIOS && !standalone && !tipClosed) $('iosTip').hidden = false;
+$('iosTipClose').onclick = () => { $('iosTip').hidden = true; try{ localStorage.setItem('iosTipClosed','1'); }catch(_){} };
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
