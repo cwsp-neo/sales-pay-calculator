@@ -184,15 +184,15 @@ body.typing .bar{transform:translateY(110%)}
   </div>
   <section class="hero" aria-live="polite">
     <small>예상 월 지급액 (고정수당 별도)</small>
-    <div class="pay" id="kPay">4,000,000원</div>
+    <div class="pay" id="kPay">3,300,000원</div>
     <span class="diff" id="kPaySub">기존 대비 0원</span>
-    <div class="allow" id="kAllow">고정수당 포함 4,200,000원</div>
+    <div class="allow" id="kAllow">고정수당 포함 3,500,000원</div>
   </section>
 
   <div class="kpis">
     <div class="kpi blue"><small>종합 달성률</small><b id="kRate">80.0%</b><div class="s" id="kRateSub">매입 80.0% · GP 80.0%</div></div>
-    <div class="kpi"><small>보장 기본급</small><b id="kFixed">2,800,000원</b><div class="s" id="kFixedSub">기본급의 70%</div></div>
-    <div class="kpi amber"><small>성과급 (보전 포함)</small><b id="kBonus">1,200,000원</b><div class="s" id="kBonusSub">하한 보전 0원</div></div>
+    <div class="kpi"><small>보장 기본급</small><b id="kFixed">2,310,000원</b><div class="s" id="kFixedSub">기본급의 70%</div></div>
+    <div class="kpi amber"><small>성과급 (보전 포함)</small><b id="kBonus">990,000원</b><div class="s" id="kBonusSub">하한 보전 0원</div></div>
     <div class="kpi mint"><small>상한 달성 시 최대</small><b id="kMax">-</b><div class="s" id="kMaxSub">상한 300%</div></div>
   </div>
 
@@ -215,7 +215,7 @@ body.typing .bar{transform:translateY(110%)}
 
     <div class="field">
       <label for="basePay">기존 월 기본급<small>고정수당·식대 별도</small></label>
-      <div class="in-row"><input type="text" inputmode="numeric" class="money" id="basePay" value="4,000,000" enterkeyhint="next" autocomplete="off"><span class="unit">원</span></div>
+      <div class="in-row"><input type="text" inputmode="numeric" class="money" id="basePay" value="3,300,000" enterkeyhint="next" autocomplete="off"><span class="unit">원</span></div>
       <span class="hint" id="baseHint"></span>
     </div>
     <div class="field">
@@ -311,7 +311,7 @@ body.typing .bar{transform:translateY(110%)}
 
 <div class="bar" aria-hidden="true">
   <div class="bar-in">
-    <div><small>예상 월 지급액</small><b id="barPay">4,000,000원</b> <span id="barDiff" style="font-size:12.5px;font-weight:700"></span></div>
+    <div><small>예상 월 지급액</small><b id="barPay">3,300,000원</b> <span id="barDiff" style="font-size:12.5px;font-weight:700"></span></div>
     <div class="rate"><small>종합 달성률</small><b id="barRate">80.0%</b></div>
   </div>
 </div>
@@ -460,7 +460,7 @@ $('btnClearPerf').onclick = () => {
   render();
 };
 $('btnReset').onclick = () => {
-  setRole('ST'); setMoney('basePay', 4000000); setMoney('allowPay', 200000); $('buyT').value = 550; $('gpT').value = 27.5;
+  setRole('ST'); setMoney('basePay', 3300000); setMoney('allowPay', 200000); $('buyT').value = 550; $('gpT').value = 27.5;
   $('buyOwn').value = 440; $('buyCom').value = 0; $('gpOwn').value = 22; $('gpCom').value = 0; $('teamRate').value = 100; $('hqBuyRate').value = 100; $('hqGpRate').value = 100; $('floor85').value = '0';
   render();
 };
